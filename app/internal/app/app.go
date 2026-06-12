@@ -5,10 +5,11 @@ import (
 	"config-audit/app/pkg/config"
 	"config-audit/app/pkg/logger"
 	"context"
-	"flag"
 	"io"
 	"log/slog"
 	"os"
+
+	"github.com/spf13/pflag"
 )
 
 type App struct {
@@ -41,10 +42,11 @@ func (a *App) RunConsole() {
 		issues []models.Issue
 	)
 
-	flag.BoolVar(&silent, "silent", false, "")
-	flag.BoolVar(&silent, "s", false, "")
-	flag.BoolVar(&stdin, "stdin", false, "")
-	flag.Parse()
+	pflag.BoolVarP(&silent, "silent", "s", false, "do not exit on errors")
+	pflag.BoolVar(&stdin, "stdin", false, "read from stdin instead of file")
+	pflag.Parse()
+
+	args := pflag.Args()
 
 	ctx := context.Background()
 
@@ -63,15 +65,13 @@ func (a *App) RunConsole() {
 		text := string(data)
 		issues, err = a.Services.ConfigCheckService.Audit(ctx, text, true)
 	} else {
-		if flag.NArg() < 1 {
+		if len(args) < 1 {
 			a.Log.Error("config path is required")
-			if !silent {
-				os.Exit(1)
-			}
+			os.Exit(1)
 			return
 		}
 
-		path := flag.Arg(0)
+		path := args[0]
 		issues, err = a.Services.ConfigCheckService.AuditFromPath(ctx, path, true)
 	}
 
