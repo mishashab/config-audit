@@ -3,21 +3,26 @@ package app
 import (
 	"config-audit/app/internal/models"
 	"config-audit/app/pkg/config"
+	httpserver "config-audit/app/pkg/http/server"
 	"config-audit/app/pkg/logger"
 	"context"
 	"io"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/spf13/pflag"
 )
 
 type App struct {
-	Cfg      *config.Config
-	Log      *slog.Logger
-	Services *Services
-	//Controllers    *Controllers
-	//Router         *gin.Engine
+	Cfg         *config.Config
+	Log         *slog.Logger
+	Services    *Services
+	Controllers *Controllers
+	Router      *gin.Engine
 }
 
 func NewApp(cfg *config.Config) *App {
@@ -27,12 +32,43 @@ func NewApp(cfg *config.Config) *App {
 	checkRules := registerCheckRules(log)
 	parsers := registerParser(log)
 	services := NewServices(checkRules, parsers, log)
+	controllers := NewContollers(services)
+
+	routes := NewRouter(controllers)
 
 	return &App{
-		Cfg:      cfg,
-		Log:      log,
-		Services: services,
+		Cfg:         cfg,
+		Log:         log,
+		Services:    services,
+		Controllers: controllers,
+		Router:      routes,
 	}
+}
+
+func (a *App) RunService() {
+	done := make(chan os.Signal, 1)
+	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
+
+	srv := httpserver.CreateServer(a.Cfg.HttpServer, a.Router)
+	go func() {
+		if err := srv.ListenAndServe(); err != nil {
+			a.Log.Error("failed to start server")
+		}
+	}()
+	a.Log.Info("server started")
+	<-done
+	a.Log.Info("stopping server")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		a.Log.Error("failed to stop server", slog.Attr{
+			Key:   "error",
+			Value: slog.StringValue(err.Error()),
+		})
+		return
+	}
+	a.Log.Info("server stopped")
+	a.Shutdown()
 }
 
 func (a *App) RunConsole() {
@@ -85,4 +121,9 @@ func (a *App) RunConsole() {
 	} else {
 		os.Exit(0)
 	}
+}
+
+// Закрыть вшешние соединения
+func (a *App) Shutdown() {
+
 }

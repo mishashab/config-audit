@@ -1,0 +1,96 @@
+basePath: /api/v1
+definitions:
+  CheckResponse:
+    properties:
+      issues:
+        items:
+          $ref: '#/definitions/Issue'
+        type: array
+      ok:
+        type: boolean
+    type: object
+  Issue:
+    properties:
+      advice:
+        type: string
+      message:
+        type: string
+      severity:
+        $ref: '#/definitions/internal_models.Severity'
+    type: object
+  gin.H:
+    additionalProperties: {}
+    type: object
+  internal_models.Severity:
+    enum:
+    - LOW
+    - MIDDLE
+    - HARD
+    type: string
+    x-enum-varnames:
+    - LowSeverity
+    - MiddleSeverity
+    - HardSeverity
+info:
+  contact: {}
+  title: Config Audit Microservice
+  version: "1.0"
+paths:
+  /check-config:
+    post:
+      consumes:
+      - text/plain
+      parameters:
+      - description: Raw config text
+        in: body
+        name: config
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CheckResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gin.H'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gin.H'
+      summary: Check config from text
+      tags:
+      - config
+  /check-file-config:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Config file
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/CheckResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/gin.H'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/gin.H'
+      summary: Check config from file
+      tags:
+      - config
+swagger: "2.0"

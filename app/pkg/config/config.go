@@ -1,6 +1,7 @@
 package config
 
 import (
+	"config-audit/app/pkg/http/server"
 	"log"
 	"os"
 
@@ -8,7 +9,8 @@ import (
 )
 
 type Config struct {
-	Env string `yaml:"env" env-default:"local"`
+	Env        string                `yaml:"env" env-default:"local"`
+	HttpServer httpserver.HttpServer `yaml:"http_server"`
 }
 
 func LoadConfig() *Config {
