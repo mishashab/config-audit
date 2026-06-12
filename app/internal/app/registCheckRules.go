@@ -13,7 +13,7 @@ func registerCheckRules(logger *slog.Logger) []rules.IRule {
 	checkRules = append(checkRules, rules.EnvDebugRule{})
 
 	for _, rule := range checkRules {
-		logger.Info("registerCheckRule: ", rule.Name())
+		logger.Info("register CheckRule", "name", rule.Name())
 	}
 
 	return checkRules

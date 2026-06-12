@@ -24,7 +24,8 @@ func NewApp(cfg *config.Config) *App {
 	log.Info("starting app")
 
 	checkRules := registerCheckRules(log)
-	services := NewServices(checkRules, log)
+	parsers := registerParser(log)
+	services := NewServices(checkRules, parsers, log)
 
 	return &App{
 		Cfg:      cfg,

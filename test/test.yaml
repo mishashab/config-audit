@@ -1,0 +1,6 @@
+env: "local"
+log:
+  level: "debug"
+  password: "pass"
+db:
+  password: "123456"
