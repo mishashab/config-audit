@@ -1,0 +1,23 @@
+system:
+  debug_enabled: yes
+  log_level: DEBUG
+network:
+  listen: "0.0.0.0"
+  ports: [80, 443]
+authentication:
+  admin:
+    login: "root"
+    password: "password"
+  api_keys:
+    - "test123"
+tls:
+  skip_certificate_verification: "true"
+  allowed_ciphers:
+    - "DES-CBC"
+    - "RC4-SHA"
+file_system:
+  default_mode: 0777
+  temp_dir_permissions: "full_access"
+crypto_settings:
+  hash_algorithm: "MD5"
+  encryption_mode: "CBC"

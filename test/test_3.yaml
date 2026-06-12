@@ -1,0 +1,20 @@
+app:
+  mode: "debug"
+  version: "1.0.0"
+network:
+  interface: "0.0.0.0"
+  port: 9000
+auth:
+  credentials:
+    username: "admin"
+    password: "qwerty123"
+security:
+  tls:
+    insecure_skip_verify: true
+    min_version: "TLS1.0"
+files:
+  upload_dir: "/tmp/uploads"
+  permissions: "world_readable"
+crypto:
+  legacy_algorithm: "RC4"
+  key_length: 128

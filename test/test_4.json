@@ -1,0 +1,30 @@
+{
+  "config": {
+    "debug": 1,
+    "environment": "test",
+    "server": {
+      "bind_address": "0.0.0.0",
+      "port": 8000
+    },
+    "database": {
+      "connection": {
+        "host": "db.example.com",
+        "credentials": {
+          "password": "changeme"
+        },
+        "ssl": {
+          "verify": false,
+          "mode": "insecure"
+        }
+      }
+    },
+    "permissions": {
+      "default": "everyone_can_write",
+      "umask": 0
+    },
+    "encryption": {
+      "algorithm": "3DES",
+      "key": "shortkey"
+    }
+  }
+}

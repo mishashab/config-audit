@@ -1,0 +1,16 @@
+env: "development"
+debug: true
+log:
+  level: "debug"
+  sensitive_data: "admin:password123"
+server:
+  bind: "0.0.0.0"
+  port: 8080
+database:
+  host: "localhost"
+  password: "mysecretpassword"
+  ssl_verify: false
+permissions: "777"
+encryption:
+  algorithm: "MD5"
+  key: "weakkey123"

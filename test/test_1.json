@@ -1,0 +1,29 @@
+
+{
+  "environment": "staging",
+  "debug_mode": "enabled",
+  "api": {
+    "host": "::",
+    "port": 3000,
+    "auth": {
+      "password": "secret123",
+      "token": "abc123xyz"
+    }
+  },
+  "database": {
+    "connection": {
+      "ssl": {
+        "skip_verification": true,
+        "certificate": "self-signed"
+      }
+    }
+  },
+  "files": {
+    "default_permissions": 666,
+    "umask": "000"
+  },
+  "crypto": {
+    "hash": "SHA1",
+    "cipher": "DES"
+  }
+}
