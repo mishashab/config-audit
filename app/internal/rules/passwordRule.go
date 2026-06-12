@@ -28,8 +28,8 @@ func (r PasswordRule) findPasswordsRecursive(data map[string]any, path string, i
 			if _, ok := value.(string); ok {
 				*issues = append(*issues, models.Issue{
 					Severity: models.HardSeverity,
-					Message:  "password stored in plain text at " + currentPath,
-					Advice:   "use environment variables or secret storage for " + currentPath,
+					Message:  "Password stored in plain text at " + currentPath,
+					Advice:   "Use environment variables or secret storage for " + currentPath,
 				})
 			}
 		}

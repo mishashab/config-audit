@@ -18,8 +18,8 @@ func (r EnvDebugRule) Check(cfg map[string]any) []models.Issue {
 		return []models.Issue{
 			{
 				Severity: models.LowSeverity,
-				Message:  "debug logging enabled",
-				Advice:   "use info or higher in production",
+				Message:  "Debug logging enabled",
+				Advice:   "Use info or higher in production",
 			},
 		}
 	}
