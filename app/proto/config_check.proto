@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package configcheck;
+
+option go_package = "internal/pb";
+
+service ConfigCheckService {
+  rpc CheckConfig(CheckConfigRequest)
+      returns (CheckConfigResponse);
+}
+
+message CheckConfigRequest {
+  string config = 1;
+}
+
+message Issue {
+  string severity = 1;
+  string message = 2;
+  string advice = 3;
+}
+
+message CheckConfigResponse {
+  repeated Issue issues = 1;
+  bool ok = 2;
+}
