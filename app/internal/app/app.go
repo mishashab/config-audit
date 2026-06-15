@@ -3,6 +3,7 @@ package app
 import (
 	"config-audit/app/internal/models"
 	"config-audit/app/pkg/config"
+	grpcserver "config-audit/app/pkg/gRPC/server"
 	httpserver "config-audit/app/pkg/http/server"
 	"config-audit/app/pkg/logger"
 	"context"
@@ -18,11 +19,12 @@ import (
 )
 
 type App struct {
-	Cfg         *config.Config
-	Log         *slog.Logger
-	Services    *Services
-	Controllers *Controllers
-	Router      *gin.Engine
+	Cfg          *config.Config
+	Log          *slog.Logger
+	Services     *Services
+	Controllers  *Controllers
+	Router       *gin.Engine
+	grpcHandlers *Handlers
 }
 
 func NewApp(cfg *config.Config) *App {
@@ -35,24 +37,44 @@ func NewApp(cfg *config.Config) *App {
 	controllers := NewContollers(services)
 
 	routes := NewRouter(controllers)
+	handlers := NewHandlers(services)
 
 	return &App{
-		Cfg:         cfg,
-		Log:         log,
-		Services:    services,
-		Controllers: controllers,
-		Router:      routes,
+		Cfg:          cfg,
+		Log:          log,
+		Services:     services,
+		Controllers:  controllers,
+		Router:       routes,
+		grpcHandlers: handlers,
 	}
 }
 
 func (a *App) RunService() {
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
-
-	srv := httpserver.CreateServer(a.Cfg.HttpServer, a.Router)
+	// HTTP старт
+	httpSrv := httpserver.CreateServer(a.Cfg.HttpServer, a.Router)
 	go func() {
-		if err := srv.ListenAndServe(); err != nil {
-			a.Log.Error("failed to start server")
+		if err := httpSrv.ListenAndServe(); err != nil {
+			a.Log.Error("failed to start http-server")
+		}
+	}()
+	// grpc старт
+	grpcSrv, err := grpcserver.CreateServer(
+		a.Cfg.GRPCServer,
+	)
+	if err != nil {
+		a.Log.Error("failed to create grpc-server")
+	}
+
+	registerHandlers(
+		grpcSrv.Server(),
+		a.grpcHandlers,
+	)
+
+	go func() {
+		if err := grpcSrv.Serve(); err != nil {
+			a.Log.Error(err.Error())
 		}
 	}()
 	a.Log.Info("server started")
@@ -60,14 +82,30 @@ func (a *App) RunService() {
 	a.Log.Info("stopping server")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := srv.Shutdown(ctx); err != nil {
+	// http stop
+	if err := httpSrv.Shutdown(ctx); err != nil {
 		a.Log.Error("failed to stop server", slog.Attr{
 			Key:   "error",
 			Value: slog.StringValue(err.Error()),
 		})
-		return
 	}
+	// gRPC стоп
+	stopped := make(chan struct{})
+
+	go func() {
+		grpcSrv.GracefulStop()
+		close(stopped)
+	}()
+	select {
+	case <-stopped:
+		a.Log.Info("grpc stopped gracefully")
+	case <-ctx.Done():
+		a.Log.Warn("grpc forced stop")
+		grpcSrv.Server().Stop() // hard stop
+	}
+
 	a.Log.Info("server stopped")
+
 	a.Shutdown()
 }
 
