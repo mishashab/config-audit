@@ -216,9 +216,11 @@ POST /api/v1/check-config
 Пример:
 
 ```bash
-curl -X POST 'http://localhost:10010/api/v1/check-config' \
-  -H 'Content-Type: text/plain' \
-  --data-binary $'app:\n  mode: "debug"\n  version: "1.0.0"\nnetwork:\n  interface: "0.0.0.0"\n  port: 9000\nauth:\n  credentials:\n    username: "admin"\n    password: "qwerty123"\nsecurity:\n  tls:\n    insecure_skip_verify: true\n    min_version: "TLS1.0"\nfiles:\n  upload_dir: "/tmp/uploads"\n  permissions: "world_readable"\ncrypto:\n  legacy_algorithm: "RC4"\n  key_length: 128'
+curl --location 'http://localhost:10010/api/v1/check-config' \
+--header 'Content-Type: application/json' \
+--data '{
+    "config": "env: \"development\"\ndebug: true\nlog:\n  level: \"debug\"\n  sensitive_data: \"admin:password123\"\nserver:\n  bind: \"0.0.0.0\"\n  port: 8080\ndatabase:\n  host: \"localhost\"\n  password: \"mysecretpassword\"\n  ssl_verify: false\npermissions: \"777\"\nencryption:\n  algorithm: \"MD5\"\n  key: \"weakkey123\""
+}
 ```
 
 ### Проверка конфигурации из файла
@@ -233,7 +235,7 @@ POST /api/v1/check-file-config
 
 ```bash
 curl -X POST 'http://localhost:10010/api/v1/check-file-config' \
-  -F 'file=@../test/test_1.json'
+  -F 'file=@test/test_1.json'
 ```
 
 ### Ответ HTTP API
