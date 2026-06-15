@@ -19,6 +19,7 @@ const _ = grpc.SupportPackageIsVersion7
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ConfigCheckServiceClient interface {
 	CheckConfig(ctx context.Context, in *CheckConfigRequest, opts ...grpc.CallOption) (*CheckConfigResponse, error)
+	CheckFileConfig(ctx context.Context, opts ...grpc.CallOption) (ConfigCheckService_CheckFileConfigClient, error)
 }
 
 type configCheckServiceClient struct {
@@ -38,11 +39,46 @@ func (c *configCheckServiceClient) CheckConfig(ctx context.Context, in *CheckCon
 	return out, nil
 }
 
+func (c *configCheckServiceClient) CheckFileConfig(ctx context.Context, opts ...grpc.CallOption) (ConfigCheckService_CheckFileConfigClient, error) {
+	stream, err := c.cc.NewStream(ctx, &ConfigCheckService_ServiceDesc.Streams[0], "/configcheck.ConfigCheckService/CheckFileConfig", opts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &configCheckServiceCheckFileConfigClient{stream}
+	return x, nil
+}
+
+type ConfigCheckService_CheckFileConfigClient interface {
+	Send(*CheckFileConfigRequest) error
+	CloseAndRecv() (*CheckConfigResponse, error)
+	grpc.ClientStream
+}
+
+type configCheckServiceCheckFileConfigClient struct {
+	grpc.ClientStream
+}
+
+func (x *configCheckServiceCheckFileConfigClient) Send(m *CheckFileConfigRequest) error {
+	return x.ClientStream.SendMsg(m)
+}
+
+func (x *configCheckServiceCheckFileConfigClient) CloseAndRecv() (*CheckConfigResponse, error) {
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	m := new(CheckConfigResponse)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
 // ConfigCheckServiceServer is the server API for ConfigCheckService service.
 // All implementations must embed UnimplementedConfigCheckServiceServer
 // for forward compatibility
 type ConfigCheckServiceServer interface {
 	CheckConfig(context.Context, *CheckConfigRequest) (*CheckConfigResponse, error)
+	CheckFileConfig(ConfigCheckService_CheckFileConfigServer) error
 	mustEmbedUnimplementedConfigCheckServiceServer()
 }
 
@@ -52,6 +88,9 @@ type UnimplementedConfigCheckServiceServer struct {
 
 func (UnimplementedConfigCheckServiceServer) CheckConfig(context.Context, *CheckConfigRequest) (*CheckConfigResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CheckConfig not implemented")
+}
+func (UnimplementedConfigCheckServiceServer) CheckFileConfig(ConfigCheckService_CheckFileConfigServer) error {
+	return status.Errorf(codes.Unimplemented, "method CheckFileConfig not implemented")
 }
 func (UnimplementedConfigCheckServiceServer) mustEmbedUnimplementedConfigCheckServiceServer() {}
 
@@ -84,6 +123,32 @@ func _ConfigCheckService_CheckConfig_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ConfigCheckService_CheckFileConfig_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(ConfigCheckServiceServer).CheckFileConfig(&configCheckServiceCheckFileConfigServer{stream})
+}
+
+type ConfigCheckService_CheckFileConfigServer interface {
+	SendAndClose(*CheckConfigResponse) error
+	Recv() (*CheckFileConfigRequest, error)
+	grpc.ServerStream
+}
+
+type configCheckServiceCheckFileConfigServer struct {
+	grpc.ServerStream
+}
+
+func (x *configCheckServiceCheckFileConfigServer) SendAndClose(m *CheckConfigResponse) error {
+	return x.ServerStream.SendMsg(m)
+}
+
+func (x *configCheckServiceCheckFileConfigServer) Recv() (*CheckFileConfigRequest, error) {
+	m := new(CheckFileConfigRequest)
+	if err := x.ServerStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
 // ConfigCheckService_ServiceDesc is the grpc.ServiceDesc for ConfigCheckService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -96,6 +161,12 @@ var ConfigCheckService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ConfigCheckService_CheckConfig_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "CheckFileConfig",
+			Handler:       _ConfigCheckService_CheckFileConfig_Handler,
+			ClientStreams: true,
+		},
+	},
 	Metadata: "proto/config_check.proto",
 }

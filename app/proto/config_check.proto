@@ -7,10 +7,16 @@ option go_package = "internal/pb";
 service ConfigCheckService {
   rpc CheckConfig(CheckConfigRequest)
       returns (CheckConfigResponse);
+  rpc CheckFileConfig(stream CheckFileConfigRequest)
+      returns (CheckConfigResponse);
 }
 
 message CheckConfigRequest {
   string config = 1;
+}
+
+message CheckFileConfigRequest {
+  bytes chunk = 1;  // чанк файла
 }
 
 message Issue {

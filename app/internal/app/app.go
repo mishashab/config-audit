@@ -35,9 +35,11 @@ func NewApp(cfg *config.Config) *App {
 	parsers := registerParser(log)
 	services := NewServices(checkRules, parsers, log)
 	controllers := NewContollers(services)
-
+	if cfg.Env == "release" {
+		gin.SetMode(gin.ReleaseMode)
+	}
 	routes := NewRouter(controllers)
-	handlers := NewHandlers(services)
+	handlers := NewHandlers(services, log)
 
 	return &App{
 		Cfg:          cfg,

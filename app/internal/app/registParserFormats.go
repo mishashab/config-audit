@@ -12,7 +12,7 @@ func registerParser(logger *slog.Logger) []parser.IParser {
 	parsers = append(parsers, parser.YAMLParser{})
 
 	for _, parser := range parsers {
-		logger.Info("register ParserFormats", "name", parser.Name())
+		logger.Debug("register ParserFormats", "name", parser.Name())
 	}
 
 	return parsers

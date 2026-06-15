@@ -16,7 +16,7 @@ func registerCheckRules(logger *slog.Logger) []rules.IRule {
 	checkRules = append(checkRules, rules.UnrestrictedBindRule{})
 
 	for _, rule := range checkRules {
-		logger.Info("register CheckRule", "name", rule.Name())
+		logger.Debug("register CheckRule", "name", rule.Name())
 	}
 
 	return checkRules
