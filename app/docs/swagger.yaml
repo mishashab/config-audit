@@ -36,8 +36,14 @@ definitions:
     - LowSeverity
     - MiddleSeverity
     - HardSeverity
-  gin.H:
-    additionalProperties: {}
+  config-audit_app_pkg_http.ErrorResponse:
+    properties:
+      code:
+        example: BAD_REQUEST
+        type: string
+      message:
+        example: invalid request
+        type: string
     type: object
 info:
   contact: {}
@@ -65,11 +71,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/gin.H'
+            $ref: '#/definitions/config-audit_app_pkg_http.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/gin.H'
+            $ref: '#/definitions/config-audit_app_pkg_http.ErrorResponse'
       summary: Check config from text
       tags:
       - config
@@ -93,11 +99,11 @@ paths:
         "400":
           description: Bad Request
           schema:
-            $ref: '#/definitions/gin.H'
+            $ref: '#/definitions/config-audit_app_pkg_http.ErrorResponse'
         "500":
           description: Internal Server Error
           schema:
-            $ref: '#/definitions/gin.H'
+            $ref: '#/definitions/config-audit_app_pkg_http.ErrorResponse'
       summary: Check config from file
       tags:
       - config

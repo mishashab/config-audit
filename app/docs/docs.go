@@ -49,13 +49,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gin.H"
+                            "$ref": "#/definitions/config-audit_app_pkg_http.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gin.H"
+                            "$ref": "#/definitions/config-audit_app_pkg_http.ErrorResponse"
                         }
                     }
                 }
@@ -92,13 +92,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/gin.H"
+                            "$ref": "#/definitions/config-audit_app_pkg_http.ErrorResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/gin.H"
+                            "$ref": "#/definitions/config-audit_app_pkg_http.ErrorResponse"
                         }
                     }
                 }
@@ -156,9 +156,18 @@ const docTemplate = `{
                 "HardSeverity"
             ]
         },
-        "gin.H": {
+        "config-audit_app_pkg_http.ErrorResponse": {
             "type": "object",
-            "additionalProperties": {}
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "BAD_REQUEST"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "invalid request"
+                }
+            }
         }
     }
 }`

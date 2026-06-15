@@ -3,6 +3,8 @@ package controller
 import (
 	"config-audit/app/internal/models"
 	"config-audit/app/internal/services"
+	httppkg "config-audit/app/pkg/http"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -30,14 +32,17 @@ func (cc *ConfigCheckCtrl) Register(router *gin.RouterGroup) {
 // @Produce json
 // @Param Request body models.CheckConfigRequest true "Request"
 // @Success 200 {object} models.CheckResponse
-// @Failure 400 {object} gin.H
-// @Failure 500 {object} gin.H
+// @Failure 400 {object} httppkg.ErrorResponse
+// @Failure 500 {object} httppkg.ErrorResponse
 // @Router /check-config [post]
 func (cc *ConfigCheckCtrl) CheckConfig(c *gin.Context) {
 	var req models.CheckConfigRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
+		c.JSON(http.StatusBadRequest, httppkg.ErrorResponse{
+			Code:    "BAD_REQUEST",
+			Message: "invalid request",
+		})
 		return
 	}
 
@@ -51,26 +56,35 @@ func (cc *ConfigCheckCtrl) CheckConfig(c *gin.Context) {
 // @Produce json
 // @Param file formData file true "Config file"
 // @Success 200 {object} models.CheckResponse
-// @Failure 400 {object} gin.H
-// @Failure 500 {object} gin.H
+// @Failure 400 {object} httppkg.ErrorResponse
+// @Failure 500 {object} httppkg.ErrorResponse
 // @Router /check-file-config [post]
 func (cc *ConfigCheckCtrl) CheckFileConfig(c *gin.Context) {
 	file, err := c.FormFile("file")
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "file is required"})
+		c.JSON(http.StatusBadRequest, httppkg.ErrorResponse{
+			Code:    "BAD_REQUEST",
+			Message: "File is required",
+		})
 		return
 	}
 
 	f, err := file.Open()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "cannot open file"})
+		c.JSON(http.StatusInternalServerError, httppkg.ErrorResponse{
+			Code:    "INTERNAL_ERROR",
+			Message: "cannot open file",
+		})
 		return
 	}
 	defer f.Close()
 
 	buf := make([]byte, file.Size)
 	if _, err := f.Read(buf); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "cannot read file"})
+		c.JSON(http.StatusInternalServerError, httppkg.ErrorResponse{
+			Code:    "INTERNAL_ERROR",
+			Message: "cannot read file",
+		})
 		return
 	}
 
@@ -80,7 +94,10 @@ func (cc *ConfigCheckCtrl) CheckFileConfig(c *gin.Context) {
 func (cc *ConfigCheckCtrl) handleAudit(c *gin.Context, config string) {
 	issues, err := cc.serv.Audit(c.Request.Context(), config, false)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusInternalServerError, httppkg.ErrorResponse{
+			Code:    "INTERNAL_ERROR",
+			Message: fmt.Sprintf("audit error: %s", err.Error()),
+		})
 		return
 	}
 
