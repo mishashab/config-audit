@@ -1,6 +1,7 @@
 package config
 
 import (
+	grpcserver "config-audit/app/pkg/gRPC/server"
 	"config-audit/app/pkg/http/server"
 	"log"
 	"os"
@@ -9,8 +10,9 @@ import (
 )
 
 type Config struct {
-	Env        string                `yaml:"env" env-default:"local"`
-	HttpServer httpserver.HttpServer `yaml:"http_server"`
+	Env        string                      `yaml:"env" env-default:"local"`
+	HttpServer httpserver.HttpServer       `yaml:"http_server"`
+	GRPCServer grpcserver.GRPCServerConfig `yaml:"grpc_server"`
 }
 
 func LoadConfig() *Config {
