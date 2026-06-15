@@ -9,7 +9,7 @@ const (
 )
 
 type Issue struct {
-	Severity Severity `json:"severity" type:"string"`
+	Severity Severity `json:"severity"`
 	Message  string   `json:"message" type:"string"`
 	Advice   string   `json:"advice" type:"string"`
 } //@name Issue

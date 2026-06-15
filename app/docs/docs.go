@@ -19,7 +19,7 @@ const docTemplate = `{
         "/check-config": {
             "post": {
                 "consumes": [
-                    "text/plain"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -30,12 +30,12 @@ const docTemplate = `{
                 "summary": "Check config from text",
                 "parameters": [
                     {
-                        "description": "Raw config text",
-                        "name": "config",
+                        "description": "Request",
+                        "name": "Request",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/definitions/CheckConfigRequest"
                         }
                     }
                 ],
@@ -106,6 +106,15 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "CheckConfigRequest": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "type": "string",
+                    "example": "name: test\nvalue: 1"
+                }
+            }
+        },
         "CheckResponse": {
             "type": "object",
             "properties": {
@@ -130,15 +139,11 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "severity": {
-                    "$ref": "#/definitions/internal_models.Severity"
+                    "$ref": "#/definitions/config-audit_app_internal_models.Severity"
                 }
             }
         },
-        "gin.H": {
-            "type": "object",
-            "additionalProperties": {}
-        },
-        "internal_models.Severity": {
+        "config-audit_app_internal_models.Severity": {
             "type": "string",
             "enum": [
                 "LOW",
@@ -150,6 +155,10 @@ const docTemplate = `{
                 "MiddleSeverity",
                 "HardSeverity"
             ]
+        },
+        "gin.H": {
+            "type": "object",
+            "additionalProperties": {}
         }
     }
 }`

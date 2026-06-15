@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "config-audit/app/docs"
 	"config-audit/app/internal/app"
 	"config-audit/app/pkg/config"
 )

@@ -1,5 +1,13 @@
 basePath: /api/v1
 definitions:
+  CheckConfigRequest:
+    properties:
+      config:
+        example: |-
+          name: test
+          value: 1
+        type: string
+    type: object
   CheckResponse:
     properties:
       issues:
@@ -16,12 +24,9 @@ definitions:
       message:
         type: string
       severity:
-        $ref: '#/definitions/internal_models.Severity'
+        $ref: '#/definitions/config-audit_app_internal_models.Severity'
     type: object
-  gin.H:
-    additionalProperties: {}
-    type: object
-  internal_models.Severity:
+  config-audit_app_internal_models.Severity:
     enum:
     - LOW
     - MIDDLE
@@ -31,6 +36,9 @@ definitions:
     - LowSeverity
     - MiddleSeverity
     - HardSeverity
+  gin.H:
+    additionalProperties: {}
+    type: object
 info:
   contact: {}
   title: Config Audit Microservice
@@ -39,14 +47,14 @@ paths:
   /check-config:
     post:
       consumes:
-      - text/plain
+      - application/json
       parameters:
-      - description: Raw config text
+      - description: Request
         in: body
-        name: config
+        name: Request
         required: true
         schema:
-          type: string
+          $ref: '#/definitions/CheckConfigRequest'
       produces:
       - application/json
       responses:

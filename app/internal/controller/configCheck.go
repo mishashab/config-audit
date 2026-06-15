@@ -19,28 +19,29 @@ func NewConfigCheckCtrl(serv services.IConfigCheckService) *ConfigCheckCtrl {
 }
 
 func (cc *ConfigCheckCtrl) Register(router *gin.RouterGroup) {
-	router.POST("/check-file-config", cc.CheckConfig)
-	router.POST("/check-config", cc.CheckFileConfig)
+	router.POST("/check-file-config", cc.CheckFileConfig)
+	router.POST("/check-config", cc.CheckConfig)
 }
 
 // CheckConfig godoc
 // @Summary Check config from text
 // @Tags config
-// @Accept plain
+// @Accept json
 // @Produce json
-// @Param config body string true "Raw config text"
+// @Param Request body models.CheckConfigRequest true "Request"
 // @Success 200 {object} models.CheckResponse
 // @Failure 400 {object} gin.H
 // @Failure 500 {object} gin.H
 // @Router /check-config [post]
 func (cc *ConfigCheckCtrl) CheckConfig(c *gin.Context) {
-	data, err := c.GetRawData()
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "cannot read body"})
+	var req models.CheckConfigRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request"})
 		return
 	}
 
-	cc.handleAudit(c, string(data))
+	cc.handleAudit(c, req.Config)
 }
 
 // CheckFileConfig godoc
