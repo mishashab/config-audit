@@ -1,28 +1,27 @@
-package processor
+package rules
 
 import (
 	"config-audit/app/internal/models"
-	"config-audit/app/internal/rules"
 	"log/slog"
 )
 
-type IEngine interface {
+type IRuleChecker interface {
 	Run(cfg map[string]any) ([]models.Issue, error)
 }
 
-type Engine struct {
-	rules  []rules.IRule
+type RuleChecker struct {
+	rules  []IRule
 	logger *slog.Logger
 }
 
-func NewEngine(rules []rules.IRule, logger *slog.Logger) *Engine {
-	return &Engine{
+func NewRuleChecker(rules []IRule, logger *slog.Logger) *RuleChecker {
+	return &RuleChecker{
 		rules:  rules,
 		logger: logger,
 	}
 }
 
-func (e *Engine) Run(cfg map[string]any) ([]models.Issue, error) {
+func (e *RuleChecker) Run(cfg map[string]any) ([]models.Issue, error) {
 	var all []models.Issue
 
 	for _, rule := range e.rules {

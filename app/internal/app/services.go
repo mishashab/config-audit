@@ -2,7 +2,6 @@ package app
 
 import (
 	parser "config-audit/app/internal/configParser"
-	"config-audit/app/internal/processor"
 	"config-audit/app/internal/rules"
 	"config-audit/app/internal/services"
 	"log/slog"
@@ -17,9 +16,9 @@ func NewServices(
 	parsers []parser.IParser,
 	log *slog.Logger,
 ) *Services {
-	checkEngine := processor.NewEngine(checkRules, log)
+	ruleChecker := rules.NewRuleChecker(checkRules, log)
 	autoParser := parser.NewAutoParser(parsers)
 	return &Services{
-		ConfigCheckService: services.NewConfigCheckService(checkEngine, autoParser, log),
+		ConfigCheckService: services.NewConfigCheckService(ruleChecker, autoParser, log),
 	}
 }
