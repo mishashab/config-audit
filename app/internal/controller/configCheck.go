@@ -8,17 +8,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type ConfigCheck struct {
+type ConfigCheckCtrl struct {
 	serv services.IConfigCheckService
 }
 
-func NewConfigCheck(serv services.IConfigCheckService) *ConfigCheck {
-	return &ConfigCheck{
+func NewConfigCheckCtrl(serv services.IConfigCheckService) *ConfigCheckCtrl {
+	return &ConfigCheckCtrl{
 		serv: serv,
 	}
 }
 
-func (cc *ConfigCheck) Register(router *gin.RouterGroup) {
+func (cc *ConfigCheckCtrl) Register(router *gin.RouterGroup) {
 	router.POST("/check-file-config", cc.CheckConfig)
 	router.POST("/check-config", cc.CheckFileConfig)
 }
@@ -33,7 +33,7 @@ func (cc *ConfigCheck) Register(router *gin.RouterGroup) {
 // @Failure 400 {object} gin.H
 // @Failure 500 {object} gin.H
 // @Router /check-config [post]
-func (cc *ConfigCheck) CheckConfig(c *gin.Context) {
+func (cc *ConfigCheckCtrl) CheckConfig(c *gin.Context) {
 	data, err := c.GetRawData()
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "cannot read body"})
@@ -53,7 +53,7 @@ func (cc *ConfigCheck) CheckConfig(c *gin.Context) {
 // @Failure 400 {object} gin.H
 // @Failure 500 {object} gin.H
 // @Router /check-file-config [post]
-func (cc *ConfigCheck) CheckFileConfig(c *gin.Context) {
+func (cc *ConfigCheckCtrl) CheckFileConfig(c *gin.Context) {
 	file, err := c.FormFile("file")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "file is required"})
@@ -76,7 +76,7 @@ func (cc *ConfigCheck) CheckFileConfig(c *gin.Context) {
 	cc.handleAudit(c, string(buf))
 }
 
-func (cc *ConfigCheck) handleAudit(c *gin.Context, config string) {
+func (cc *ConfigCheckCtrl) handleAudit(c *gin.Context, config string) {
 	issues, err := cc.serv.Audit(c.Request.Context(), config, false)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
