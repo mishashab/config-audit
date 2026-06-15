@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	envLocal = "local"
-	envDev   = "dev"
-	envProd  = "prod"
+	envLocal   = "local"
+	envDev     = "dev"
+	envRelease = "release"
 )
 
 func SetupLogger(env string) *slog.Logger {
@@ -23,7 +23,7 @@ func SetupLogger(env string) *slog.Logger {
 		log = slog.New(
 			slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}),
 		)
-	case envProd:
+	case envRelease:
 		log = slog.New(
 			slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}),
 		)
